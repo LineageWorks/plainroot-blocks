@@ -66,3 +66,72 @@ msgstr "Итоговый счёт: %s"
 
 msgid "Play again"
 msgstr "Играть снова"
+
+msgid "Options"
+msgstr "Настройки"
+
+msgid "Movement keys"
+msgstr "Клавиши движения"
+
+msgid "Arrow keys"
+msgstr "Клавиши со стрелками"
+
+msgid "Language"
+msgstr "Язык"
+
+msgid "System default"
+msgstr "Язык системы"
+
+msgid "English"
+msgstr "Английский"
+
+msgid "Deutsch"
+msgstr "Немецкий"
+
+msgid "Русский"
+msgstr "Русский"
+
+msgid "العربية"
+msgstr "Арабский"
+
+msgid "עברית"
+msgstr "Иврит"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Unable to save options."
+msgstr "Не удалось сохранить настройки."
+
+msgid "Player name"
+msgstr "Имя игрока"
+
+msgid "Save score"
+msgstr "Сохранить результат"
+
+msgid "Main menu"
+msgstr "Главное меню"
+
+msgid "High scores"
+msgstr "Таблица рекордов"
+
+msgid "This score did not make the top 10."
+msgstr "Этот результат не вошёл в десятку лучших."
+
+msgid "Enter a valid player name."
+msgstr "Введите допустимое имя игрока."
+
+msgid "Unable to save the score."
+msgstr "Не удалось сохранить результат."
+
+msgid "Unable to load scores."
+msgstr "Не удалось загрузить результаты."
+
+msgid "No scores yet."
+msgstr "Результатов пока нет."
+
+msgid "Rank"
+msgstr "Место"
+
+msgid "Player"
+msgstr "Игрок"

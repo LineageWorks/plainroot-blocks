@@ -66,3 +66,72 @@ msgstr "ניקוד סופי: %s"
 
 msgid "Play again"
 msgstr "לשחק שוב"
+
+msgid "Options"
+msgstr "אפשרויות"
+
+msgid "Movement keys"
+msgstr "מקשי תנועה"
+
+msgid "Arrow keys"
+msgstr "מקשי חצים"
+
+msgid "Language"
+msgstr "שפה"
+
+msgid "System default"
+msgstr "ברירת מחדל של המערכת"
+
+msgid "English"
+msgstr "אנגלית"
+
+msgid "Deutsch"
+msgstr "גרמנית"
+
+msgid "Русский"
+msgstr "רוסית"
+
+msgid "العربية"
+msgstr "ערבית"
+
+msgid "עברית"
+msgstr "עברית"
+
+msgid "Back"
+msgstr "חזרה"
+
+msgid "Unable to save options."
+msgstr "לא ניתן לשמור את האפשרויות."
+
+msgid "Player name"
+msgstr "שם השחקן"
+
+msgid "Save score"
+msgstr "שמירת התוצאה"
+
+msgid "Main menu"
+msgstr "תפריט ראשי"
+
+msgid "High scores"
+msgstr "טבלת שיאים"
+
+msgid "This score did not make the top 10."
+msgstr "התוצאה לא נכנסה לעשירייה הראשונה."
+
+msgid "Enter a valid player name."
+msgstr "יש להזין שם שחקן תקין."
+
+msgid "Unable to save the score."
+msgstr "לא ניתן לשמור את התוצאה."
+
+msgid "Unable to load scores."
+msgstr "לא ניתן לטעון את התוצאות."
+
+msgid "No scores yet."
+msgstr "אין עדיין תוצאות."
+
+msgid "Rank"
+msgstr "מקום"
+
+msgid "Player"
+msgstr "שחקן"

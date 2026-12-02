@@ -70,6 +70,78 @@ func press(key: Key) -> void:
 	event.pressed = false
 	root.push_input(event)
 
+func activate(game: Game, text: String) -> bool:
+	for child in game.menu.rows.get_children():
+		if child is Button and child.text == text:
+			child.pressed.emit()
+			return true
+	return expect(false, "Missing menu action: " + text)
+
+func check_options(game: Game, locale: String, before: PackedVector2Array) -> bool:
+	if not activate(game, "Options"):
+		return false
+	if not expect(game.screen == Game.Screen.OPTIONS and game.movement_choice.has_focus(),
+			"Options opens from Pause and focuses the first selector"):
+		return false
+	game.movement_choice.select(1)
+	game.movement_choice.item_selected.emit(1)
+	var next_locale := "en" if locale == "ar" else "ar"
+	var language_index := Game.LANGUAGES.find(next_locale)
+	game.language_choice.select(language_index)
+	game.language_choice.item_selected.emit(language_index)
+	var stored := game.preferences.read(Game.GAME_ID, {"controls": "", "language": ""})
+	if not expect(game.controls == "wasd" and stored.controls == "wasd"
+			and stored.language == next_locale and TranslationServer.get_locale() == next_locale
+			and game.is_layout_rtl() == (next_locale == "ar")
+			and not game.board_view.is_layout_rtl() and game.language_choice.has_focus(),
+			"Movement and language persist and the menu mirrors immediately"):
+		return false
+	game.language_choice.select(0)
+	game.language_choice.item_selected.emit(0)
+	if not expect(TranslationServer.get_locale() == locale, "System default restores the launch language"):
+		return false
+	press(KEY_ESCAPE)
+	game._physics_process(2.0)
+	if not expect(game.screen == Game.Screen.PAUSED and game.simulation.active_cells() == before,
+			"Closing options restores the paused board"):
+		return false
+	press(KEY_ESCAPE)
+	press(KEY_LEFT)
+	if not expect(game.screen == Game.Screen.PLAYING and game.simulation.active_cells() == before,
+			"Arrow keys are inactive in WASD mode"):
+		return false
+	press(KEY_D)
+	if not expect(game.simulation.active_cells()[0].x == before[0].x + 1,
+			"D moves right without mirroring the playfield"):
+		return false
+	press(KEY_W)
+	return expect(game.simulation.turns() == 1, "W rotates the active piece")
+
+func check_score(game: Game) -> bool:
+	if not expect(game.screen == Game.Screen.FINISHED and game.name_input.has_focus()
+			and game.save_score_button.disabled, "Game over asks for a player name"):
+		return false
+	game.name_input.text = "  "
+	game.name_input.text_changed.emit(game.name_input.text)
+	press(KEY_ENTER)
+	if not expect(game.screen == Game.Screen.FINISHED and game.save_score_button.disabled,
+			"A blank name cannot save a score"):
+		return false
+	var player := "أمل Levi"
+	game.name_input.text = player
+	game.name_input.text_changed.emit(player)
+	var points := game.simulation.score()
+	press(KEY_ENTER)
+	var table := PlainrootScoreTable.new()
+	var saved: Variant = table.read(Game.GAME_ID)
+	if not expect(game.screen == Game.Screen.HIGH_SCORES and game.menu_primary.has_focus()
+			and saved is Array and saved.size() == 1 and saved[0].name == player
+			and saved[0].score == points and table.read("snake").is_empty(),
+			"Saving opens the table and stores the Unicode name and score for Blocks only"):
+		return false
+	return expect(table.read("../blocks") == null,
+		"The shared score table rejects unsafe game identifiers")
+
 func run() -> void:
 	var game: Game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -87,7 +159,8 @@ func run() -> void:
 		root.size = profile
 		await process_frame
 		await process_frame
-		if not expect(game.menu_card.size.x < profile.x and game.board_view.size.x > 200.0
+		if not expect(game.menu.card.size.x < profile.x and game.menu.card.size.y < profile.y
+				and game.board_view.size.x > 200.0
 				and game.board_view.size.y > 350.0 and game.layout.vertical == (profile.x < 580),
 				"Menu and board fit at %s" % str(profile)):
 			return
@@ -96,6 +169,10 @@ func run() -> void:
 			if not expect(absf(group.get_center().x - game.layout.size.x / 2.0) <= 1.0,
 					"The playfield and HUD are centered together on wide screens"):
 				return
+	if not activate(game, "High scores") or not expect(game.screen == Game.Screen.HIGH_SCORES
+			and game.menu.rows.get_child(1).text == "No scores yet.", "The title opens the empty score list"):
+		return
+	press(KEY_ESCAPE)
 	press(KEY_ENTER)
 	if not expect(game.screen == Game.Screen.PLAYING, "Enter starts the game"):
 		return
@@ -110,9 +187,7 @@ func run() -> void:
 	if not expect(game.screen == Game.Screen.PAUSED and game.simulation.active_cells() == before,
 			"Pause freezes gravity"):
 		return
-	press(KEY_ESCAPE)
-	if not expect(game.screen == Game.Screen.PLAYING and game.simulation.active_cells() == before,
-			"Escape resumes without altering the board"):
+	if not check_options(game, locale, before):
 		return
 	if not check_rules(game):
 		return
@@ -121,13 +196,23 @@ func run() -> void:
 		if game.simulation.finished():
 			break
 	game._refresh()
-	if not expect(game.screen == Game.Screen.FINISHED and game.menu_primary.text == "Play again",
-			"A blocked spawn opens the restart menu"):
+	if not check_score(game):
 		return
 	press(KEY_ENTER)
 	if not expect(game.screen == Game.Screen.PLAYING and game.simulation.score() == 0
 			and game.simulation.cleared() == 0 and game.simulation.tiles().count(-1) == 126,
 			"Restart clears the board and score"):
+		return
+	game.free()
+	game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	game.set_physics_process(false)
+	if not expect(game.controls == "wasd" and game.language == "system",
+			"Saved options are selected when relaunching the game"):
+		return
+	if not activate(game, "High scores") or not expect(game.screen == Game.Screen.HIGH_SCORES
+			and game.menu.rows.get_child(1).get_child_count() == 2,
+			"The title reopens the stored score after relaunch"):
 		return
 	for dark in [true, false]:
 		game.art.set_dark(dark)

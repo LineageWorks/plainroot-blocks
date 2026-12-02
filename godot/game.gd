@@ -3,16 +3,37 @@ extends Control
 const Art := preload("res://art.gd")
 const BoardView := preload("res://board_view.gd")
 const GameTheme := preload("res://game_theme.gd")
+const RoundMenu := preload("res://round_menu.gd")
+const GAME_ID := "blocks"
+const LANGUAGES := ["system", "en", "de", "ru", "ar", "he"]
 
-enum Screen { TITLE, PLAYING, PAUSED, FINISHED }
+enum Screen { TITLE, PLAYING, PAUSED, OPTIONS, FINISHED, HIGH_SCORES }
+enum Move { LEFT, RIGHT, SOFT_DROP, ROTATE, REVERSE, DROP }
+
+const ARROW_KEYS := {
+	KEY_LEFT: Move.LEFT, KEY_RIGHT: Move.RIGHT, KEY_DOWN: Move.SOFT_DROP, KEY_UP: Move.ROTATE,
+}
+const WASD_KEYS := {
+	KEY_A: Move.LEFT, KEY_D: Move.RIGHT, KEY_S: Move.SOFT_DROP, KEY_W: Move.ROTATE,
+}
+const COMMON_KEYS := {KEY_X: Move.ROTATE, KEY_Z: Move.REVERSE, KEY_SPACE: Move.DROP}
 
 var simulation := BlocksSimulation.new()
 var art := Art.new()
+var preferences := PlainrootGamePreferences.new()
+var score_table := PlainrootScoreTable.new()
 var theme_source := PlainrootTheme.new()
 var screen := Screen.TITLE
 var gravity := 0.0
 var pulse := 0.0
 var portal_dark := true
+var options_origin := Screen.TITLE
+var controls := "arrows"
+var language := "system"
+var system_locale := ""
+var round_id := ""
+var scores_from_round := false
+var scores_notice := ""
 
 var margin: MarginContainer
 var content: VBoxContainer
@@ -23,14 +44,21 @@ var next_view: BoardView
 var score_value: Label
 var rows_value: Label
 var pause_button: Button
-var overlay: ColorRect
-var menu_card: PanelContainer
-var menu_title: Label
-var menu_note: Label
+var menu: RoundMenu
 var menu_primary: Button
-var exit_button: Button
+var movement_choice: OptionButton
+var language_choice: OptionButton
+var save_status: Label
+var name_input: LineEdit
+var save_score_button: Button
+var score_feedback: Label
 
 func _ready() -> void:
+	system_locale = TranslationServer.get_locale()
+	var stored := preferences.read(GAME_ID, {"controls": "arrows", "language": "system"})
+	controls = "wasd" if stored.controls == "wasd" else "arrows"
+	language = stored.language if stored.language in LANGUAGES else "system"
+	_apply_language()
 	layout_direction = LAYOUT_DIRECTION_LOCALE
 	_build_game()
 	theme_source.follow_system_theme()
@@ -44,6 +72,7 @@ func _ready() -> void:
 	resized.connect(_resize_layout)
 	get_window().focus_exited.connect(_pause)
 	_resize_layout()
+	_refresh()
 	_show(Screen.TITLE)
 
 func _build_game() -> void:
@@ -58,7 +87,9 @@ func _build_game() -> void:
 	var title := _label("Plainroot Blocks", 24)
 	title.size_flags_horizontal = SIZE_EXPAND_FILL
 	header.add_child(title)
-	pause_button = _button("Pause", false)
+	pause_button = Button.new()
+	pause_button.text = "Pause"
+	pause_button.custom_minimum_size.y = 44
 	pause_button.pressed.connect(_pause)
 	header.add_child(pause_button)
 	content.add_child(header)
@@ -101,39 +132,9 @@ func _build_game() -> void:
 	layout.resized.connect(_fit_board)
 	hud.minimum_size_changed.connect(_fit_board)
 
-	overlay = ColorRect.new()
-	add_child(overlay)
-	overlay.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var center := CenterContainer.new()
-	overlay.add_child(center)
-	center.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	menu_card = PanelContainer.new()
-	center.add_child(menu_card)
-	var menu := VBoxContainer.new()
-	menu.add_theme_constant_override(&"separation", 8)
-	menu_card.add_child(menu)
-	menu_title = _label("", 26)
-	menu_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	menu_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	menu.add_child(menu_title)
-	menu_note = _label("", 16)
-	menu_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	menu_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	menu.add_child(menu_note)
-	var hints := VBoxContainer.new()
-	hints.add_theme_constant_override(&"separation", 4)
-	menu.add_child(hints)
-	_key_hint(hints, "Move", "← / →")
-	_key_hint(hints, "Soft drop", "↓")
-	_key_hint(hints, "Rotate", "↑ / X")
-	_key_hint(hints, "Rotate counterclockwise", "Z")
-	_key_hint(hints, "Drop", "Space")
-	menu_primary = _button("", true)
-	menu_primary.pressed.connect(_activate_menu)
-	menu.add_child(menu_primary)
-	exit_button = _button("Exit", false)
-	exit_button.pressed.connect(get_tree().quit)
-	menu.add_child(exit_button)
+	menu = RoundMenu.new()
+	add_child(menu)
+	menu.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 
 func _card(parent: Control) -> VBoxContainer:
 	var card := PanelContainer.new()
@@ -160,33 +161,12 @@ func _label(message: String, font_size: int) -> Label:
 	label.add_theme_font_size_override(&"font_size", font_size)
 	return label
 
-func _key_hint(parent: VBoxContainer, action: String, key: String) -> void:
-	var row := HBoxContainer.new()
-	parent.add_child(row)
-	var description := _label(action, 14)
-	description.size_flags_horizontal = SIZE_EXPAND_FILL
-	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	row.add_child(description)
-	var shortcut := _label(key, 14)
-	shortcut.layout_direction = LAYOUT_DIRECTION_LTR
-	shortcut.text_direction = TEXT_DIRECTION_LTR
-	row.add_child(shortcut)
-
-func _button(message: String, filled: bool) -> Button:
-	var button := Button.new()
-	button.text = message
-	button.custom_minimum_size.y = 44
-	if filled:
-		button.theme_type_variation = &"FilledButton"
-	return button
-
 func _resize_layout() -> void:
 	var compact := size.x < 580.0
 	layout.vertical = compact
 	layout.move_child(hud, 0 if compact else 1)
 	hud.vertical = not compact
 	hud.custom_minimum_size.x = 0.0 if compact else 168.0
-	menu_card.custom_minimum_size.x = minf(364.0, maxf(0.0, size.x - 32.0))
 	_fit_board()
 
 func _fit_board() -> void:
@@ -216,9 +196,9 @@ func _apply_theme() -> void:
 	var styles := GameTheme.new()
 	styles.apply(tokens)
 	theme = styles
+	menu.theme = styles
 	RenderingServer.set_default_clear_color(tokens.surface)
 	art.set_dark(tokens.dark)
-	overlay.color = Color(0, 0, 0, 0.48)
 	for edge in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + edge, roundi(tokens.space_3))
 	if DisplayServer.has_feature(DisplayServer.FEATURE_ICON):
@@ -228,34 +208,149 @@ func _apply_theme() -> void:
 
 func _show(next: Screen) -> void:
 	screen = next
-	overlay.visible = screen != Screen.PLAYING
-	pause_button.disabled = overlay.visible
-	pause_button.visible = not overlay.visible
+	menu.visible = screen != Screen.PLAYING
+	pause_button.disabled = menu.visible
+	pause_button.visible = not menu.visible
+	menu.clear()
+	menu_primary = null
 	match screen:
 		Screen.TITLE:
-			menu_title.text = "Connect the circuit"
-			menu_note.text = "Fill a row to send a pulse and clear it."
-			menu_primary.text = "Start"
+			menu.heading("Connect the circuit")
+			menu.message("Fill a row to send a pulse and clear it.").horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			menu.key_hint(controls)
+			menu_primary = menu.action("Start", _start, true)
+			menu.action("Options", _open_options)
+			menu.action("High scores", func() -> void: _open_scores(false))
+			menu.action("Exit", get_tree().quit)
 		Screen.PAUSED:
-			menu_title.text = "Paused"
-			menu_note.text = ""
-			menu_primary.text = "Resume"
+			menu.heading("Paused")
+			menu.key_hint(controls)
+			menu_primary = menu.action("Resume", _resume, true)
+			menu.action("Options", _open_options)
+			menu.action("Exit", get_tree().quit)
+		Screen.OPTIONS:
+			_show_options()
 		Screen.FINISHED:
-			menu_title.text = "Board full"
-			menu_note.text = tr("Final score: %s") % str(simulation.score())
-			menu_primary.text = "Play again"
-	menu_note.visible = not menu_note.text.is_empty()
-	if overlay.visible:
+			_show_score_prompt()
+		Screen.HIGH_SCORES:
+			_show_high_scores()
+	if menu_primary != null:
 		menu_primary.grab_focus()
 
-func _activate_menu() -> void:
-	if screen != Screen.PAUSED:
-		simulation.reset(art.definitions, randi())
-		gravity = 0.0
-		pulse = 0.0
-		board_view.pulse_elapsed = 0.0
-		_refresh()
+func _start() -> void:
+	simulation.reset(art.definitions, randi())
+	round_id = Crypto.new().generate_random_bytes(16).hex_encode()
+	gravity = 0.0
+	pulse = 0.0
+	board_view.pulse_elapsed = 0.0
 	_show(Screen.PLAYING)
+	_refresh()
+
+func _resume() -> void:
+	_show(Screen.PLAYING)
+
+func _open_options() -> void:
+	options_origin = screen
+	_show(Screen.OPTIONS)
+
+func _show_options() -> void:
+	menu.heading("Options")
+	movement_choice = menu.choice("Movement keys", ["Arrow keys", "WASD"], int(controls == "wasd"))
+	movement_choice.item_selected.connect(_change_controls)
+	language_choice = menu.choice("Language",
+		["System default", "English", "Deutsch", "Русский", "العربية", "עברית"],
+		LANGUAGES.find(language))
+	language_choice.item_selected.connect(_change_language)
+	save_status = menu.message("Unable to save options.")
+	save_status.hide()
+	menu.action("Back", func() -> void: _show(options_origin))
+	movement_choice.grab_focus()
+
+func _change_controls(index: int) -> void:
+	var next := "wasd" if index == 1 else "arrows"
+	if preferences.write(GAME_ID, {"controls": next, "language": language}):
+		controls = next
+		save_status.hide()
+	else:
+		movement_choice.select(int(controls == "wasd"))
+		save_status.show()
+
+func _change_language(index: int) -> void:
+	var next: String = LANGUAGES[index]
+	if preferences.write(GAME_ID, {"controls": controls, "language": next}):
+		language = next
+		_apply_language()
+		_refresh()
+		_show(Screen.OPTIONS)
+		language_choice.grab_focus()
+	else:
+		language_choice.select(LANGUAGES.find(language))
+		save_status.show()
+
+func _apply_language() -> void:
+	TranslationServer.set_locale(system_locale if language == "system" else language)
+
+func _show_score_prompt() -> void:
+	menu.heading("Board full")
+	var final_score := menu.message(tr("Final score: %s") % _number(simulation.score()))
+	final_score.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	name_input = menu.player_name()
+	score_feedback = menu.message("")
+	score_feedback.hide()
+	save_score_button = menu.action("Save score", _save_score, true)
+	save_score_button.disabled = true
+	name_input.text_changed.connect(func(value: String) -> void:
+		save_score_button.disabled = value.strip_edges().is_empty()
+		score_feedback.hide()
+	)
+	name_input.text_submitted.connect(func(_text: String) -> void: _save_score())
+	_round_actions()
+	name_input.grab_focus()
+
+func _save_score() -> void:
+	if screen != Screen.FINISHED or name_input.text.strip_edges().is_empty():
+		return
+	match score_table.submit(GAME_ID, name_input.text, simulation.score(), round_id):
+		PlainrootScoreTable.SAVED:
+			_open_scores(true)
+		PlainrootScoreTable.BELOW_CUTOFF:
+			_open_scores(true, "This score did not make the top 10.")
+		PlainrootScoreTable.INVALID_NAME:
+			_score_error("Enter a valid player name.")
+			name_input.grab_focus()
+		_:
+			_score_error("Unable to save the score.")
+
+func _score_error(message: String) -> void:
+	score_feedback.text = message
+	score_feedback.show()
+
+func _open_scores(from_round: bool, notice: String = "") -> void:
+	scores_from_round = from_round
+	scores_notice = notice
+	_show(Screen.HIGH_SCORES)
+
+func _show_high_scores() -> void:
+	menu.heading("High scores")
+	if not scores_notice.is_empty():
+		menu.message(scores_notice)
+	var entries: Variant = score_table.read(GAME_ID)
+	if entries == null:
+		menu.message("Unable to load scores.")
+	elif entries.is_empty():
+		menu.message("No scores yet.")
+	else:
+		menu.show_scores(entries)
+	if scores_from_round:
+		_round_actions(true)
+	else:
+		menu_primary = menu.action("Back", func() -> void: _show(Screen.TITLE), true)
+
+func _round_actions(primary: bool = false) -> void:
+	var replay := menu.action("Play again", _start, primary)
+	menu.action("Main menu", func() -> void: _show(Screen.TITLE))
+	if primary:
+		menu_primary = replay
 
 func _pause() -> void:
 	if screen == Screen.PLAYING:
@@ -286,27 +381,30 @@ func _physics_process(delta: float) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed:
 		return
-	if event.keycode == KEY_ESCAPE and not event.echo:
-		if screen == Screen.PLAYING:
-			_pause()
-		elif screen == Screen.PAUSED:
-			_activate_menu()
-		else:
-			return
+	var key: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+	if key == KEY_ESCAPE and not event.echo:
+		match screen:
+			Screen.PLAYING: _pause()
+			Screen.PAUSED: _resume()
+			Screen.OPTIONS: _show(options_origin)
+			Screen.HIGH_SCORES: _show(Screen.TITLE)
+			_: return
 		get_viewport().set_input_as_handled()
 		return
 	if screen != Screen.PLAYING:
 		return
+	var scheme := WASD_KEYS if controls == "wasd" else ARROW_KEYS
+	var action: int = scheme.get(key, COMMON_KEYS.get(key, -1))
 	var changed := false
-	match event.keycode:
-		KEY_LEFT: changed = simulation.shift(-1)
-		KEY_RIGHT: changed = simulation.shift(1)
-		KEY_DOWN:
+	match action:
+		Move.LEFT: changed = simulation.shift(-1)
+		Move.RIGHT: changed = simulation.shift(1)
+		Move.SOFT_DROP:
 			changed = simulation.step(true)
 			gravity = 0.0
-		KEY_UP, KEY_X: changed = not event.echo and simulation.rotate(1)
-		KEY_Z: changed = not event.echo and simulation.rotate(-1)
-		KEY_SPACE:
+		Move.ROTATE: changed = not event.echo and simulation.rotate(1)
+		Move.REVERSE: changed = not event.echo and simulation.rotate(-1)
+		Move.DROP:
 			if not event.echo and simulation.drop():
 				gravity = 0.0
 				changed = true
@@ -315,10 +413,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if changed:
 		_refresh()
 
+func _number(value: int) -> String:
+	return TextServerManager.get_primary_interface().format_number(str(value), TranslationServer.get_locale())
+
 func _refresh() -> void:
-	score_value.text = str(simulation.score())
-	rows_value.text = str(simulation.cleared())
+	score_value.text = _number(simulation.score())
+	rows_value.text = _number(simulation.cleared())
 	board_view.queue_redraw()
 	next_view.queue_redraw()
-	if simulation.finished():
+	if screen == Screen.PLAYING and simulation.finished():
 		_show(Screen.FINISHED)

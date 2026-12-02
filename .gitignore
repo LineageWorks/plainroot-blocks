@@ -2,4 +2,5 @@
 /godot/bin/
 /godot/plainroot.gdextension*
 /godot/pause_overlay.gd*
+/godot/plainroot_score_rows.gd*
 *.import
