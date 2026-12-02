@@ -1,0 +1,68 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: plainroot-blocks 0.1.0\n"
+"PO-Revision-Date: 2026-12-02 00:00+0000\n"
+"Last-Translator: Plainroot Games\n"
+"Language-Team: Plainroot Games\n"
+"Language: he\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Pause"
+msgstr "השהיה"
+
+msgid "Score"
+msgstr "ניקוד"
+
+msgid "Rows cleared"
+msgstr "שורות שפונו"
+
+msgid "Next"
+msgstr "החלק הבא"
+
+msgid "Move"
+msgstr "תזוזה"
+
+msgid "Soft drop"
+msgstr "הורדה"
+
+msgid "Rotate"
+msgstr "סיבוב"
+
+msgid "Rotate counterclockwise"
+msgstr "סיבוב נגד כיוון השעון"
+
+msgid "Drop"
+msgstr "הפלה"
+
+msgid "Space"
+msgstr "רווח"
+
+msgid "Exit"
+msgstr "יציאה"
+
+msgid "Connect the circuit"
+msgstr "סוגרים את המעגל"
+
+msgid "Fill a row to send a pulse and clear it."
+msgstr "מלאו שורה כדי לשגר פעימה שתפנה אותה."
+
+msgid "Start"
+msgstr "התחלה"
+
+msgid "Paused"
+msgstr "המשחק מושהה"
+
+msgid "Resume"
+msgstr "המשך"
+
+msgid "Board full"
+msgstr "הלוח מלא"
+
+#, c-format
+msgid "Final score: %s"
+msgstr "ניקוד סופי: %s"
+
+msgid "Play again"
+msgstr "לשחק שוב"

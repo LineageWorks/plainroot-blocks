@@ -1,0 +1,5 @@
+/godot/.godot/
+/godot/bin/
+/godot/plainroot.gdextension*
+/godot/pause_overlay.gd*
+*.import

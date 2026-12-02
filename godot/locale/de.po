@@ -1,0 +1,68 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: plainroot-blocks 0.1.0\n"
+"PO-Revision-Date: 2026-12-02 00:00+0000\n"
+"Last-Translator: Plainroot Games\n"
+"Language-Team: Plainroot Games\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Score"
+msgstr "Punkte"
+
+msgid "Rows cleared"
+msgstr "Reihen entfernt"
+
+msgid "Next"
+msgstr "Nächster Block"
+
+msgid "Move"
+msgstr "Bewegen"
+
+msgid "Soft drop"
+msgstr "Absenken"
+
+msgid "Rotate"
+msgstr "Drehen"
+
+msgid "Rotate counterclockwise"
+msgstr "Gegen den Uhrzeigersinn drehen"
+
+msgid "Drop"
+msgstr "Fallen lassen"
+
+msgid "Space"
+msgstr "Leertaste"
+
+msgid "Exit"
+msgstr "Beenden"
+
+msgid "Connect the circuit"
+msgstr "Schließe den Stromkreis"
+
+msgid "Fill a row to send a pulse and clear it."
+msgstr "Fülle eine Reihe, um sie mit einem Impuls zu entfernen."
+
+msgid "Start"
+msgstr "Starten"
+
+msgid "Paused"
+msgstr "Pausiert"
+
+msgid "Resume"
+msgstr "Fortsetzen"
+
+msgid "Board full"
+msgstr "Spielfeld voll"
+
+#, c-format
+msgid "Final score: %s"
+msgstr "Endpunktzahl: %s"
+
+msgid "Play again"
+msgstr "Erneut spielen"

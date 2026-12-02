@@ -1,0 +1,219 @@
+{
+  "tileSize": 64,
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "boardCell": "board-cell",
+  "landingTile": "landing-outline",
+  "pieces": {
+    "bar": {
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "tiles": [
+        "tile-bar-0",
+        "tile-bar-1",
+        "tile-bar-2",
+        "tile-bar-3"
+      ]
+    },
+    "square": {
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "tiles": [
+        "tile-square-0",
+        "tile-square-1",
+        "tile-square-2",
+        "tile-square-3"
+      ]
+    },
+    "junction": {
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "tiles": [
+        "tile-junction-0",
+        "tile-junction-1",
+        "tile-junction-2",
+        "tile-junction-3"
+      ]
+    },
+    "hook": {
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "tiles": [
+        "tile-hook-0",
+        "tile-hook-1",
+        "tile-hook-2",
+        "tile-hook-3"
+      ]
+    },
+    "elbow": {
+      "cells": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "tiles": [
+        "tile-elbow-0",
+        "tile-elbow-1",
+        "tile-elbow-2",
+        "tile-elbow-3"
+      ]
+    },
+    "switchback": {
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "tiles": [
+        "tile-switchback-0",
+        "tile-switchback-1",
+        "tile-switchback-2",
+        "tile-switchback-3"
+      ]
+    },
+    "step": {
+      "cells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "tiles": [
+        "tile-step-0",
+        "tile-step-1",
+        "tile-step-2",
+        "tile-step-3"
+      ]
+    }
+  },
+  "rowClear": [
+    {
+      "frame": "row-clear-0",
+      "durationMs": 32
+    },
+    {
+      "frame": "row-clear-1",
+      "durationMs": 32
+    },
+    {
+      "frame": "row-clear-2",
+      "durationMs": 32
+    },
+    {
+      "frame": "row-clear-3",
+      "durationMs": 32
+    },
+    {
+      "frame": "row-clear-4",
+      "durationMs": 32
+    },
+    {
+      "frame": "row-clear-5",
+      "durationMs": 32
+    }
+  ]
+}

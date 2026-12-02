@@ -1,0 +1,68 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: plainroot-blocks 0.1.0\n"
+"PO-Revision-Date: 2026-12-02 00:00+0000\n"
+"Last-Translator: Plainroot Games\n"
+"Language-Team: Plainroot Games\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Pause"
+msgstr "إيقاف مؤقت"
+
+msgid "Score"
+msgstr "النقاط"
+
+msgid "Rows cleared"
+msgstr "الصفوف الممسوحة"
+
+msgid "Next"
+msgstr "القطعة التالية"
+
+msgid "Move"
+msgstr "تحريك"
+
+msgid "Soft drop"
+msgstr "إنزال تدريجي"
+
+msgid "Rotate"
+msgstr "تدوير"
+
+msgid "Rotate counterclockwise"
+msgstr "تدوير عكس عقارب الساعة"
+
+msgid "Drop"
+msgstr "إسقاط"
+
+msgid "Space"
+msgstr "مسافة"
+
+msgid "Exit"
+msgstr "خروج"
+
+msgid "Connect the circuit"
+msgstr "أكمل الدائرة"
+
+msgid "Fill a row to send a pulse and clear it."
+msgstr "املأ صفًا لإرسال نبضة تمسحه."
+
+msgid "Start"
+msgstr "ابدأ"
+
+msgid "Paused"
+msgstr "اللعبة متوقفة مؤقتًا"
+
+msgid "Resume"
+msgstr "استئناف"
+
+msgid "Board full"
+msgstr "امتلأت اللوحة"
+
+#, c-format
+msgid "Final score: %s"
+msgstr "النتيجة النهائية: %s"
+
+msgid "Play again"
+msgstr "العب مجددًا"
