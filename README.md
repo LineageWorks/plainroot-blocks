@@ -42,3 +42,10 @@ The bundled art is from `plainroot-blocks-assets-v5.zip`. The game imports
 the manifest, 64 px board, tile, landing and pulse PNGs, and the 256 px
 launcher icons. Each piece's cell and tile indices stay paired through
 rotation and locking.
+
+## License
+
+The software is licensed under the [GNU General Public License](LICENSE),
+version 3 or any later version (`GPL-3.0-or-later`).
+Original Plainroot artwork is credited to Lineage Works under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
