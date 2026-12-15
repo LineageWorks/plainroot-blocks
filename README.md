@@ -34,9 +34,9 @@ as rows clear. The next piece appears beside the board, or above it in a
 narrow window.
 
 The game follows the active Plainroot theme through `plainroot-godot`.
-It selects the light or dark board artwork to match. Locales are English,
-German, Russian, Arabic, and Hebrew. Set `PLAINROOT_LOCALE` to `en`,
-`de`, `ru`, `ar`, or `he` to override System default for a launch.
+It selects the light or dark board artwork to match. Locales are English, German,
+Italian, Russian, Arabic, and Hebrew. Set `PLAINROOT_LOCALE` to `en`, `de`, `it`,
+`ru`, `ar`, or `he` to override System default for a launch.
 
 The bundled art is from `plainroot-blocks-assets-v5.zip`. The game imports
 the manifest, 64 px board, tile, landing and pulse PNGs, and the 256 px

@@ -5,7 +5,7 @@ const BoardView := preload("res://board_view.gd")
 const GameTheme := preload("res://game_theme.gd")
 const RoundMenu := preload("res://round_menu.gd")
 const GAME_ID := "blocks"
-const LANGUAGES := ["system", "en", "de", "ru", "ar", "he"]
+const LANGUAGES := ["system", "en", "de", "it", "ru", "ar", "he"]
 
 enum Screen { TITLE, PLAYING, PAUSED, OPTIONS, FINISHED, HIGH_SCORES }
 enum Move { LEFT, RIGHT, SOFT_DROP, ROTATE, REVERSE, DROP }
@@ -258,7 +258,7 @@ func _show_options() -> void:
 	movement_choice = menu.choice("Movement keys", ["Arrow keys", "WASD"], int(controls == "wasd"))
 	movement_choice.item_selected.connect(_change_controls)
 	language_choice = menu.choice("Language",
-		["System default", "English", "Deutsch", "Русский", "العربية", "עברית"],
+		["System default", "English", "Deutsch", "Italiano", "Русский", "العربية", "עברית"],
 		LANGUAGES.find(language))
 	language_choice.item_selected.connect(_change_language)
 	save_status = menu.message("Unable to save options.")
